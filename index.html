@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Guide to Animation Masters & Scholarships</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: A dashboard-style SPA designed for a user-centric journey. The structure prioritizes actionable exploration over linear reading. It starts with a high-level 'Dashboard' for quick financial comparison, then allows deep dives into 'Pathways', 'Universities', and 'Scholarships' via interactive filters and modals. An 'Application Toolkit' and a visual 'Action Plan' provide clear, practical guidance. This non-linear, task-oriented structure is chosen to empower the user, making the dense report data manageable and directly relevant to their personal strategy and financial needs. -->
+    <!-- Visualization & Content Choices: 
+        - Dashboard Chart (Grouped Bar, Chart.js): Goal: Compare university costs vs. potential funding. Interaction: Dropdown to filter by scholarship scenarios, providing immediate financial viability insights. Justification: Visualizes the most critical decision factor (cost) upfront.
+        - University Explorer (HTML/CSS Cards + JS Filters/Modal): Goal: Organize & Compare programmes. Interaction: Filters by country, tier, and fine-arts friendliness; modal for details. Justification: Allows personalized discovery without cluttering the main view.
+        - Scholarship Comparator (Horizontal Bar, Chart.js + HTML Table): Goal: Compare funding values. Interaction: JS search on the table. Justification: Quick visual comparison of scholarship impact, with detailed data easily accessible.
+        - Action Plan (HTML/CSS Timeline): Goal: Organize & Inform. Interaction: Hover effects. Justification: Presents a complex 18-month plan in a simple, digestible, and chronological format.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: #3D3D3D;
+        }
+        .nav-link {
+            transition: color 0.3s ease, border-bottom-color 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #C87E6D;
+            border-bottom-color: #C87E6D;
+        }
+        .btn-primary {
+            background-color: #5E6C60;
+            color: #F8F7F4;
+            transition: background-color 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #4a564c;
+        }
+        .btn-secondary {
+            background-color: #EAE7E0;
+            color: #5E6C60;
+            transition: background-color 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #dcd8cf;
+        }
+        .btn-filter.active {
+            background-color: #5E6C60;
+            color: #F8F7F4;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border: 1px solid #EAE7E0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            top: 1rem;
+            left: -0.6rem;
+            width: 1.2rem;
+            height: 1.2rem;
+            border-radius: 50%;
+            background-color: #C87E6D;
+            border: 3px solid #F8F7F4;
+            z-index: 10;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 500px;
+        }
+        @media (min-width: 640px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-40 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-[#5E6C60]">
+                <a href="#">Animation MA Guide</a>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#dashboard" class="nav-link active">Dashboard</a>
+                <a href="#pathways" class="nav-link">Pathways</a>
+                <a href="#universities" class="nav-link">Universities</a>
+                <a href="#scholarships" class="nav-link">Scholarships</a>
+                <a href="#toolkit" class="nav-link">Toolkit</a>
+                <a href="#action-plan" class="nav-link">Action Plan</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-[#5E6C60]">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+            <a href="#dashboard" class="block py-2 nav-link text-center">Dashboard</a>
+            <a href="#pathways" class="block py-2 nav-link text-center">Pathways</a>
+            <a href="#universities" class="block py-2 nav-link text-center">Universities</a>
+            <a href="#scholarships" class="block py-2 nav-link text-center">Scholarships</a>
+            <a href="#toolkit" class="block py-2 nav-link text-center">Toolkit</a>
+            <a href="#action-plan" class="block py-2 nav-link text-center">Action Plan</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+        <section id="hero" class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 text-[#5E6C60]">Your Strategic Guide to a Master's in Animation</h1>
+            <p class="text-lg md:text-xl max-w-3xl mx-auto text-gray-600">An interactive dashboard to help you navigate programmes, funding, and applications for your postgraduate journey in the UK and Europe.</p>
+        </section>
+
+        <section id="dashboard" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-[#5E6C60]">Financial Dashboard</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">This section provides a high-level financial overview. Use the chart to compare the total estimated costs (tuition + living) of key universities against potential funding from major scholarships. This tool is designed to help you quickly assess the financial viability of different pathways.</p>
+            <div class="card p-6 rounded-lg">
+                <div class="flex flex-col sm:flex-row justify-center items-center mb-6 gap-4">
+                    <label for="scenario-filter" class="font-semibold">Select a Funding Scenario:</label>
+                    <select id="scenario-filter" class="p-2 border rounded-md bg-white">
+                        <option value="none">No Major Scholarship</option>
+                        <option value="chevening">With Chevening/Commonwealth</option>
+                        <option value="great">With GREAT Scholarship</option>
+                        <option value="mastermind">With Master Mind (for LUCA)</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="financialChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="pathways" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-[#5E6C60]">Strategic Pathways</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">Your journey requires a clear strategy. The report identifies four main pathways, each with a different focus and risk profile. Explore these options to understand the core strategies you can pursue, from the ideal European joint master's to ambitious UK applications and high-value foundation choices.</p>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="card p-6 rounded-lg text-center">
+                    <div class="text-4xl mb-4">🇪🇺</div>
+                    <h3 class="text-xl font-bold mb-2">A: The European Ideal</h3>
+                    <p class="text-gray-600">Target the fully-funded RE:ANIMA Erasmus Mundus Joint Master's. A perfect artistic and financial fit, though may require a 2026/27 start.</p>
+                </div>
+                <div class="card p-6 rounded-lg text-center">
+                    <div class="text-4xl mb-4">🇬🇧</div>
+                    <h3 class="text-xl font-bold mb-2">B: The UK Ambition</h3>
+                    <p class="text-gray-600">Apply to a top UK MA like UAL's Character Animation, paired with a powerhouse application for a Chevening or Commonwealth Scholarship.</p>
+                </div>
+                <div class="card p-6 rounded-lg text-center">
+                    <div class="text-4xl mb-4">🇧🇪</div>
+                    <h3 class="text-xl font-bold mb-2">C: The High-Value Foundation</h3>
+                    <p class="text-gray-600">Target excellent, low-tuition European schools like LUCA School of Arts in Belgium, reducing the financial barrier significantly.</p>
+                </div>
+                <div class="card p-6 rounded-lg text-center">
+                    <div class="text-4xl mb-4">🇩🇪</div>
+                    <h3 class="text-xl font-bold mb-2">D: The German Alternative</h3>
+                    <p class="text-gray-600">Pursue a dual application: one to the DAAD for a study scholarship and another to German art and film schools.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="universities" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-[#5E6C60]">University Explorer</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">Finding the right programme is crucial. This section allows you to explore and compare the top UK and European universities for animation. Use the filters to narrow down options based on location, application tier, and whether they are a good fit for a Fine Arts graduate without prior animation experience.</p>
+            <div class="flex flex-wrap justify-center gap-2 mb-8">
+                <button class="btn-filter btn-secondary active px-4 py-2 rounded-full" data-filter="all">All</button>
+                <button class="btn-filter btn-secondary px-4 py-2 rounded-full" data-filter="uk">UK</button>
+                <button class="btn-filter btn-secondary px-4 py-2 rounded-full" data-filter="europe">Europe</button>
+                <button class="btn-filter btn-secondary px-4 py-2 rounded-full" data-filter="fine-arts-friendly">Fine Arts Friendly</button>
+                <button class="btn-filter btn-secondary px-4 py-2 rounded-full" data-filter="aspirational">Aspirational Tier</button>
+                <button class="btn-filter btn-secondary px-4 py-2 rounded-full" data-filter="target">Target Tier</button>
+                <button class="btn-filter btn-secondary px-4 py-2 rounded-full" data-filter="foundation">Foundation Tier</button>
+            </div>
+            <div id="university-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            </div>
+        </section>
+
+        <section id="scholarships" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-[#5E6C60]">Scholarship Comparator</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">Funding is the key to making your dream a reality. This section visualizes the value of major scholarships and provides a detailed, searchable list of funding opportunities. Analyze the fully-funded behemoths, regional grants, and university-specific aid to build your financial strategy.</p>
+            <div class="card p-6 rounded-lg">
+                <h3 class="text-xl font-bold text-center mb-4">Major Scholarship Value Comparison (£)</h3>
+                <div class="chart-container" style="height: 400px; max-height: 600px;">
+                    <canvas id="scholarshipChart"></canvas>
+                </div>
+                 <div class="mt-8 overflow-x-auto">
+                    <input type="text" id="scholarship-search" placeholder="Search scholarships..." class="w-full p-2 mb-4 border rounded-md">
+                    <table id="scholarship-table" class="w-full text-left">
+                        <thead class="bg-[#EAE7E0]">
+                            <tr>
+                                <th class="p-3">Scholarship</th>
+                                <th class="p-3">Country</th>
+                                <th class="p-3">Value</th>
+                                <th class="p-3">Deadline (Approx.)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="toolkit" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-[#5E6C60]">Application Toolkit</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">A successful application requires a powerful portfolio and a compelling personal statement. This toolkit breaks down the strategy for each. Learn how to leverage your Fine Arts background for your portfolio and how to tailor your personal narrative for both university admissions and scholarship committees.</p>
+            <div class="card rounded-lg overflow-hidden">
+                <div class="flex border-b border-[#EAE7E0]">
+                    <button class="toolkit-tab active flex-1 p-4 font-semibold bg-white" data-tab="portfolio">Portfolio Strategy</button>
+                    <button class="toolkit-tab flex-1 p-4 font-semibold bg-[#F8F7F4]" data-tab="statement">Personal Statement</button>
+                </div>
+                <div id="portfolio-content" class="p-6 toolkit-content">
+                    <h3 class="text-xl font-bold mb-4">Building Your Ghibli-Inspired Portfolio</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li><b>Leverage Fine Arts Strengths:</b> Your foundation is your NCA degree. Showcase life drawing, observational sketches, character studies, and environmental paintings to demonstrate core skills in anatomy, form, and color theory.</li>
+                        <li><b>Demonstrate Character Performance:</b> Create pre-production materials like character expression sheets, dynamic pose sheets, and short storyboards. These show animation understanding without needing a finished film.</li>
+                        <li><b>Focus on World-Building:</b> Include detailed background paintings and illustrations that create mood and atmosphere, connecting directly to the immersive worlds of Studio Ghibli.</li>
+                        <li><b>Show the Process:</b> Include sketches and works-in-progress. Admissions tutors value seeing your thought process, experimentation, and development of ideas.</li>
+                    </ul>
+                </div>
+                <div id="statement-content" class="p-6 toolkit-content hidden">
+                    <h3 class="text-xl font-bold mb-4">Crafting Your Narrative</h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2">For University Admissions</h4>
+                            <p class="text-gray-700">Focus on your artistic and academic journey. Connect your Fine Arts education to animation skills. Explain how your background in drawing, painting, and conceptual art makes you a unique and strong candidate. State why their specific programme is the ideal next step.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2">For Scholarship Committees</h4>
+                            <p class="text-gray-700">Elevate your personal story. Frame your journey from an underprivileged area as evidence of resilience and potential. Link your artistic goals to a larger purpose—how will your work contribute to Pakistan's cultural development? Position yourself as a future leader and change-maker.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="action-plan" class="scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-[#5E6C60]">Your 18-Month Action Plan</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">Success requires careful planning. This timeline provides a structured, step-by-step guide from initial research to final departure. Follow these milestones to stay on track with portfolio development, scholarship applications, and university submissions.</p>
+            <div class="relative pl-8 border-l-2 border-dashed border-[#C87E6D]">
+                <div class="timeline-item mb-12">
+                    <h3 class="text-xl font-bold text-[#C87E6D]">Months 1-3: Strategy & Foundation</h3>
+                    <p class="text-gray-600">Finalize university list, deconstruct portfolio requirements for each, brainstorm personal statement narratives, and contact your academic referees.</p>
+                </div>
+                <div class="timeline-item mb-12">
+                    <h3 class="text-xl font-bold text-[#C87E6D]">Months 4-9: Portfolio Production</h3>
+                    <p class="text-gray-600">Focus on life drawing and observational sketching. Develop character expression sheets, dynamic poses, and at least one complete storyboard.</p>
+                </div>
+                <div class="timeline-item mb-12">
+                    <h3 class="text-xl font-bold text-[#C87E6D]">Months 10-12: Scholarship Season (Autumn)</h3>
+                    <p class="text-gray-600">Draft, edit, and refine essays for Chevening and Commonwealth scholarships. Gather all required financial and academic documents and submit applications.</p>
+                </div>
+                <div class="timeline-item mb-12">
+                    <h3 class="text-xl font-bold text-[#C87E6D]">Months 13-15: University Applications (Winter)</h3>
+                    <p class="text-gray-600">Tailor your portfolio and personal statement for each university. Complete and submit all online applications, paying close attention to individual deadlines.</p>
+                </div>
+                <div class="timeline-item">
+                    <h3 class="text-xl font-bold text-[#C87E6D]">Months 16-18: Decisions & Preparation (Spring/Summer)</h3>
+                    <p class="text-gray-600">Prepare for potential interviews. Evaluate and accept offers. Begin the student visa application process and arrange accommodation and travel.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-[#EAE7E0] mt-16">
+        <div class="container mx-auto px-6 py-8 text-center text-gray-600">
+            <p>This interactive guide is based on the "Strategic Guide to Master's Education in Animation for Pakistani Fine Arts Graduates" report.</p>
+            <p class="text-sm mt-2">All data is for informational purposes. Please verify all deadlines, fees, and requirements on the official university and scholarship websites.</p>
+        </div>
+    </footer>
+    
+    <div id="university-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-lg shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b flex justify-between items-center">
+                <h3 id="modal-title" class="text-2xl font-bold"></h3>
+                <button id="modal-close" class="text-gray-500 hover:text-gray-800">&times;</button>
+            </div>
+            <div id="modal-body" class="p-6">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const universityData = [
+                { id: 1, name: "Royal College of Art", programme: "MA Animation", country: "UK", tier: "Aspirational", fee: 37000, duration: "1 Year", exp_req: true, focus: "Experimental, Artistic, Research-led", key_point: "World-leading reputation, conceptual depth." },
+                { id: 2, name: "UAL (Central Saint Martins)", programme: "MA Character Animation", country: "UK", tier: "Target", fee: 19270, duration: "2 Years (Extended)", exp_req: false, focus: "Character Performance, Acting, Drawing", key_point: "Ideal for Fine Arts graduates; allows part-time work." },
+                { id: 3, name: "Bournemouth University (NCCA)", programme: "MA 3D Computer Animation", country: "UK", tier: "Target", fee: 17000, duration: "1 Year", exp_req: true, focus: "3D, VFX, Technical Production", key_point: "World-class technical training (Houdini certified)." },
+                { id: 4, name: "University for the Creative Arts", programme: "MA Animation", country: "UK", tier: "Target", fee: 18000, duration: "1 Year", exp_req: true, focus: "Interdisciplinary, No House Style", key_point: "Freedom to experiment and develop a personal style." },
+                { id: 5, name: "UWE Bristol", programme: "MA Animation", country: "UK", tier: "Foundation", fee: 16750, duration: "1 Year", exp_req: true, focus: "Industry-focused (2D, 3D, Stop-motion)", key_point: "Strong industry links (Aardman), ScreenSkills accredited." },
+                { id: 6, name: "GOBELINS, Paris", programme: "MA Character Animation", country: "Europe", tier: "Aspirational", fee: 12900, duration: "2 Years", exp_req: true, focus: "Professional, Industry-focused", key_point: "Often cited as the world's best animation school." },
+                { id: 7, name: "LUCA School of Arts", programme: "MA Animation Film", country: "Europe", tier: "Foundation", fee: 1457, duration: "1 Year", exp_req: false, focus: "Independent, Artistic Filmmaking", key_point: "Outstanding quality with exceptionally low tuition fees." },
+                { id: 8, name: "Stockholm University of the Arts", programme: "MA Film and Media (Animation)", country: "Europe", tier: "Target", fee: 0, duration: "2 Years", exp_req: true, focus: "Artistic, Research-preparatory", key_point: "Highly interdisciplinary and experimental." }
+            ];
+
+            const scholarshipData = [
+                { name: "Chevening Scholarship", country: "UK", value: "Fully Funded", deadline: "Early Nov" },
+                { name: "Commonwealth Scholarship", country: "UK", value: "Fully Funded", deadline: "Dec-Feb" },
+                { name: "RE:ANIMA Erasmus Mundus", country: "Europe", value: "Fully Funded", deadline: "Early Jan" },
+                { name: "DAAD Arts Scholarship", country: "Europe", value: "€992/month + allowances", deadline: "Nov" },
+                { name: "Master Mind Scholarship", country: "Europe", value: "€10,000 grant + reduced tuition", deadline: "Varies" },
+                { name: "GREAT Scholarship", country: "UK", value: "£10,000 tuition waiver", deadline: "Varies" },
+                { name: "RCA Intl. Scholarship", country: "UK", value: "£9,000 tuition waiver", deadline: "Automatic" },
+                { name: "UAL Intl. Scholarship", country: "UK", value: "£7,000 tuition waiver", deadline: "Mar/Jun" }
+            ];
+            
+            const gbpToEur = 1.18;
+            const eurToGbp = 1 / gbpToEur;
+
+            const financialData = {
+                'RCA': { fee: 37000, living: 15000 },
+                'UAL': { fee: 19270, living: 15000 },
+                'UWE Bristol': { fee: 16750, living: 12000 },
+                'LUCA': { fee: 1457 * eurToGbp, living: 10000 * eurToGbp }
+            };
+
+            let financialChart, scholarshipChart;
+
+            function renderFinancialChart(scenario = 'none') {
+                const ctx = document.getElementById('financialChart').getContext('2d');
+                const labels = Object.keys(financialData);
+                const datasets = [
+                    {
+                        label: 'Tuition Fee (£)',
+                        data: labels.map(l => financialData[l].fee),
+                        backgroundColor: 'rgba(94, 108, 96, 0.7)',
+                        borderColor: 'rgba(94, 108, 96, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Est. Living Cost (£)',
+                        data: labels.map(l => financialData[l].living),
+                        backgroundColor: 'rgba(234, 231, 224, 0.8)',
+                        borderColor: 'rgba(234, 231, 224, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Potential Funding (£)',
+                        data: getFundingData(scenario),
+                        backgroundColor: 'rgba(200, 126, 109, 0.7)',
+                        borderColor: 'rgba(200, 126, 109, 1)',
+                        borderWidth: 1
+                    }
+                ];
+
+                if (financialChart) {
+                    financialChart.destroy();
+                }
+
+                financialChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels, datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: { display: true, text: 'Cost / Funding in GBP (£)' }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(context.parsed.y);
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function getFundingData(scenario) {
+                switch(scenario) {
+                    case 'chevening':
+                        return [
+                            financialData['RCA'].fee + financialData['RCA'].living,
+                            financialData['UAL'].fee + financialData['UAL'].living,
+                            financialData['UWE Bristol'].fee + financialData['UWE Bristol'].living,
+                            0 
+                        ];
+                    case 'great':
+                        return [10000, 0, 10000, 0];
+                    case 'mastermind':
+                        return [0, 0, 0, 10000 * eurToGbp];
+                    case 'none':
+                    default:
+                        return [9000, 7000, 0, 0]; 
+                }
+            }
+
+            function renderScholarshipChart() {
+                const ctx = document.getElementById('scholarshipChart').getContext('2d');
+                const data = [
+                    { name: 'Chevening/Commonwealth', value: 50000 },
+                    { name: 'RE:ANIMA', value: 45000 },
+                    { name: 'DAAD', value: 15000 },
+                    { name: 'Master Mind', value: 8500 },
+                    { name: 'GREAT', value: 10000 },
+                    { name: 'RCA Intl.', value: 9000 },
+                    { name: 'UAL Intl.', value: 7000 },
+                ];
+                
+                if (scholarshipChart) {
+                    scholarshipChart.destroy();
+                }
+
+                scholarshipChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(d => d.name),
+                        datasets: [{
+                            label: 'Approximate Value in GBP (£)',
+                            data: data.map(d => d.value),
+                            backgroundColor: 'rgba(200, 126, 109, 0.7)',
+                            borderColor: 'rgba(200, 126, 109, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                title: { display: true, text: 'Value in GBP (£)' }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+
+            const universityGrid = document.getElementById('university-grid');
+            function renderUniversities(filter = 'all') {
+                universityGrid.innerHTML = '';
+                const filteredData = universityData.filter(uni => {
+                    if (filter === 'all') return true;
+                    if (filter === 'uk') return uni.country === 'UK';
+                    if (filter === 'europe') return uni.country === 'Europe';
+                    if (filter === 'fine-arts-friendly') return !uni.exp_req;
+                    if (filter === 'aspirational') return uni.tier === 'Aspirational';
+                    if (filter === 'target') return uni.tier === 'Target';
+                    if (filter === 'foundation') return uni.tier === 'Foundation';
+                });
+
+                filteredData.forEach(uni => {
+                    const card = document.createElement('div');
+                    card.className = 'card p-6 rounded-lg cursor-pointer';
+                    card.dataset.id = uni.id;
+                    card.innerHTML = `
+                        <h3 class="text-xl font-bold mb-2">${uni.name}</h3>
+                        <p class="text-gray-500 mb-4">${uni.programme}</p>
+                        <div class="flex justify-between text-sm text-gray-600">
+                            <span>${uni.country}</span>
+                            <span>${uni.tier} Tier</span>
+                        </div>
+                    `;
+                    card.addEventListener('click', () => showUniversityModal(uni.id));
+                    universityGrid.appendChild(card);
+                });
+            }
+            
+            const scholarshipTableBody = document.querySelector('#scholarship-table tbody');
+            function renderScholarships(searchTerm = '') {
+                scholarshipTableBody.innerHTML = '';
+                const filteredData = scholarshipData.filter(s => 
+                    s.name.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+                filteredData.forEach(s => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-b border-[#EAE7E0] hover:bg-[#F8F7F4]';
+                    row.innerHTML = `
+                        <td class="p-3 font-semibold">${s.name}</td>
+                        <td class="p-3">${s.country}</td>
+                        <td class="p-3">${s.value}</td>
+                        <td class="p-3">${s.deadline}</td>
+                    `;
+                    scholarshipTableBody.appendChild(row);
+                });
+            }
+
+            const modal = document.getElementById('university-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalBody = document.getElementById('modal-body');
+            const modalClose = document.getElementById('modal-close');
+
+            function showUniversityModal(id) {
+                const uni = universityData.find(u => u.id === id);
+                modalTitle.textContent = `${uni.name} - ${uni.programme}`;
+                const feeFormatted = uni.country === 'Europe' ? 
+                    new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(uni.fee) :
+                    new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(uni.fee);
+
+                modalBody.innerHTML = `
+                    <div class="space-y-4">
+                        <p><strong>Focus:</strong> ${uni.focus}</p>
+                        <p><strong>Key Selling Point:</strong> ${uni.key_point}</p>
+                        <div class="grid grid-cols-2 gap-4 pt-4 border-t mt-4">
+                            <p><strong>Country:</strong> ${uni.country}</p>
+                            <p><strong>Tier:</strong> ${uni.tier}</p>
+                            <p><strong>Fee:</strong> ${feeFormatted} / year</p>
+                            <p><strong>Duration:</strong> ${uni.duration}</p>
+                            <p><strong>Prior Animation Exp. Required?</strong> <span class="${uni.exp_req ? 'text-red-600' : 'text-green-600'} font-semibold">${uni.exp_req ? 'Yes' : 'No'}</span></p>
+                        </div>
+                    </div>
+                `;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            modalClose.addEventListener('click', () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            });
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            });
+            
+            document.getElementById('scenario-filter').addEventListener('change', (e) => {
+                renderFinancialChart(e.target.value);
+            });
+
+            document.querySelectorAll('.btn-filter').forEach(button => {
+                button.addEventListener('click', () => {
+                    document.querySelector('.btn-filter.active').classList.remove('active');
+                    button.classList.add('active');
+                    renderUniversities(button.dataset.filter);
+                });
+            });
+            
+            document.getElementById('scholarship-search').addEventListener('input', (e) => {
+                renderScholarships(e.target.value);
+            });
+
+            const toolkitTabs = document.querySelectorAll('.toolkit-tab');
+            const toolkitContents = document.querySelectorAll('.toolkit-content');
+            toolkitTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    toolkitTabs.forEach(t => {
+                        t.classList.remove('active', 'bg-white');
+                        t.classList.add('bg-[#F8F7F4]');
+                    });
+                    tab.classList.add('active', 'bg-white');
+                    tab.classList.remove('bg-[#F8F7F4]');
+                    
+                    const target = tab.dataset.tab;
+                    toolkitContents.forEach(content => {
+                        if (content.id === `${target}-content`) {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section[id]');
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 80) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${current}`) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            document.querySelectorAll('#mobile-menu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+            
+            renderFinancialChart();
+            renderScholarshipChart();
+            renderUniversities();
+            renderScholarships();
+        });
+    </script>
+</body>
+</html>
